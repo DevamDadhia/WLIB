@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WLIB — Editorial Blog Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="sidebarToggleBtn" class="icon-btn mobile-only" type="button" aria-label="Toggle sidebar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+
+        <a href="/" class="brand" id="brandHomeLink">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <rect x="2.5" y="3.5" width="19" height="17" rx="4" stroke="currentColor" stroke-width="1.8" />
+              <path d="M7 8.5L9.5 15.5L12 10L14.5 15.5L17 8.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+          <span class="brand-name">WLIB</span>
+        </a>
+
+        <span class="topbar-divider" aria-hidden="true"></span>
+        <span class="topbar-subtitle">Blog Studio</span>
+      </div>
+
+      <div class="topbar-right">
+        <div class="status-pill" id="serviceStatusPill" title="Connected integrations">
+          <span class="status-item"><i class="dot dot-ok" id="dotGroq"></i>Groq</span>
+          <span class="status-sep">·</span>
+          <span class="status-item"><i class="dot" id="dotTavily"></i>Tavily</span>
+          <span class="status-sep">·</span>
+          <span class="status-item"><i class="dot" id="dotUnsplash"></i>Unsplash</span>
+        </div>
+
+        <button id="newDraftBtn" class="btn btn-secondary btn-sm" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          <span>New Draft</span>
+        </button>
+
+        <button id="themeToggleBtn" class="icon-btn" type="button" aria-label="Switch theme" title="Toggle theme">
+          <svg id="themeIconSun" class="hidden" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+          <svg id="themeIconMoon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Studio Grid -->
+    <div class="studio-layout">
+      <!-- Left Rail: Compose + Library -->
+      <aside class="sidebar" id="sidebar">
+        <!-- Compose Card -->
+        <section class="panel compose-panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Compose</h2>
+            <span class="model-tag" id="modelTag">gpt-oss-20b</span>
+          </div>
+
+          <form id="generateForm" class="compose-form">
+            <div class="field-group">
+              <label for="topicInput" class="field-label">Topic</label>
+              <textarea
+                id="topicInput"
+                class="textarea"
+                rows="2"
+                placeholder="e.g. Retrieval-Augmented Generation in Production"
+                required
+              ></textarea>
+              <div class="chip-row" aria-label="Quick topic suggestions">
+                <button type="button" class="topic-chip" data-topic="Agentic AI Workflows">Agentic AI</button>
+                <button type="button" class="topic-chip" data-topic="Edge Inference Optimization">Edge Inference</button>
+                <button type="button" class="topic-chip" data-topic="Zero-Trust Cloud Security">Zero-Trust</button>
+              </div>
+            </div>
+
+            <div class="options-grid">
+              <div class="field-group">
+                <label for="researchModeSelect" class="field-label">Research</label>
+                <select id="researchModeSelect" class="select">
+                  <option value="auto">Auto</option>
+                  <option value="research">Web Search</option>
+                  <option value="closed_book">Closed-Book</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label for="toneSelect" class="field-label">Tone</label>
+                <select id="toneSelect" class="select">
+                  <option value="">Editorial Default</option>
+                  <option value="Clear, practical and technical">Technical</option>
+                  <option value="Analytical, data-driven and concise">Analytical</option>
+                  <option value="Hands-on, step-by-step tutorial">Tutorial</option>
+                  <option value="Executive, strategic and clear">Executive</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="inline-setting">
+              <label class="switch-row" for="enableImagesToggle">
+                <input type="checkbox" id="enableImagesToggle" class="switch-input" checked />
+                <span class="switch-track" aria-hidden="true"></span>
+                <span class="switch-label">Unsplash Photos</span>
+              </label>
+
+              <div class="image-count-wrap" id="imageCountWrap">
+                <label for="maxImagesSelect" class="sr-only">Maximum images</label>
+                <select id="maxImagesSelect" class="select select-compact">
+                  <option value="1">1 photo</option>
+                  <option value="2">2 photos</option>
+                  <option value="3" selected>3 photos</option>
+                  <option value="4">4 photos</option>
+                </select>
+              </div>
+            </div>
+
+            <button id="generateBtn" type="submit" class="btn btn-primary btn-full">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+              </svg>
+              <span id="generateBtnText">Generate Article</span>
+            </button>
+          </form>
+        </section>
+
+        <!-- Library Card -->
+        <section class="panel library-panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Library</h2>
+            <span class="count-badge" id="libraryCount">0</span>
+          </div>
+
+          <div class="search-wrap">
+            <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input
+              id="librarySearch"
+              type="search"
+              class="search-input"
+              placeholder="Filter articles..."
+              autocomplete="off"
+            />
+          </div>
+
+          <div id="libraryList" class="library-list" role="list">
+            <div class="library-empty">Loading library...</div>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Main Workspace -->
+      <main class="workspace" id="workspace">
+        <!-- State 1: Welcome / New Draft -->
+        <section id="emptyView" class="workspace-view hidden">
+          <div class="empty-card">
+            <div class="empty-badge">WLIB Editorial Pipeline</div>
+            <h1 class="empty-title">Research, structure, and publish in one workspace.</h1>
+            <p class="empty-subtitle">
+              Enter a topic on the left to run multi-agent web research, parallel section drafting, and curated Unsplash photography.
+            </p>
+
+            <div class="pipeline-mini">
+              <div class="pipeline-mini-item">
+                <span class="mini-step">01</span>
+                <span class="mini-label">Route</span>
+              </div>
+              <div class="pipeline-mini-item">
+                <span class="mini-step">02</span>
+                <span class="mini-label">Research</span>
+              </div>
+              <div class="pipeline-mini-item">
+                <span class="mini-step">03</span>
+                <span class="mini-label">Outline</span>
+              </div>
+              <div class="pipeline-mini-item">
+                <span class="mini-step">04</span>
+                <span class="mini-label">Draft</span>
+              </div>
+              <div class="pipeline-mini-item">
+                <span class="mini-step">05</span>
+                <span class="mini-label">Publish</span>
+              </div>
+            </div>
+
+            <div class="starter-grid">
+              <button type="button" class="starter-card" data-topic="Model Context Protocol Architecture">
+                <span class="starter-kicker">Architecture</span>
+                <span class="starter-name">Model Context Protocol</span>
+              </button>
+              <button type="button" class="starter-card" data-topic="Modern Vector Database Indexing">
+                <span class="starter-kicker">Data Systems</span>
+                <span class="starter-name">Vector Database Indexing</span>
+              </button>
+              <button type="button" class="starter-card" data-topic="Distributed Consensus with Raft">
+                <span class="starter-kicker">Infrastructure</span>
+                <span class="starter-name">Distributed Consensus</span>
+              </button>
+              <button type="button" class="starter-card" data-topic="AI Inference Economics in 2026">
+                <span class="starter-kicker">Industry</span>
+                <span class="starter-name">AI Inference Economics</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- State 2: Live Generation Pipeline -->
+        <section id="liveView" class="workspace-view hidden">
+          <div class="live-container">
+            <div class="live-header">
+              <div>
+                <div class="live-status-row">
+                  <span class="live-pill" id="liveStatusPill">
+                    <span class="pulse-dot"></span>
+                    <span id="liveStatusText">Initializing</span>
+                  </span>
+                  <span class="live-timer" id="liveTimer">00:00</span>
+                </div>
+                <h1 class="live-topic" id="liveTopicTitle">Generating article...</h1>
+              </div>
+            </div>
+
+            <!-- 5-Stage Stepper -->
+            <div class="stepper" id="pipelineStepper">
+              <div class="step" data-step="route">
+                <div class="step-node">1</div>
+                <div class="step-meta">
+                  <span class="step-name">Route</span>
+                  <span class="step-detail" id="stepRouteDetail">Pending</span>
+                </div>
+              </div>
+              <div class="step" data-step="research">
+                <div class="step-node">2</div>
+                <div class="step-meta">
+                  <span class="step-name">Research</span>
+                  <span class="step-detail" id="stepResearchDetail">Pending</span>
+                </div>
+              </div>
+              <div class="step" data-step="outline">
+                <div class="step-node">3</div>
+                <div class="step-meta">
+                  <span class="step-name">Outline</span>
+                  <span class="step-detail" id="stepOutlineDetail">Pending</span>
+                </div>
+              </div>
+              <div class="step" data-step="write">
+                <div class="step-node">4</div>
+                <div class="step-meta">
+                  <span class="step-name">Write</span>
+                  <span class="step-detail" id="stepWriteDetail">Pending</span>
+                </div>
+              </div>
+              <div class="step" data-step="publish">
+                <div class="step-node">5</div>
+                <div class="step-meta">
+                  <span class="step-name">Edit & Media</span>
+                  <span class="step-detail" id="stepPublishDetail">Pending</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Progress Details Grid -->
+            <div class="live-grid">
+              <div class="panel live-card">
+                <div class="panel-header">
+                  <h2 class="panel-title">Section Progress</h2>
+                  <span class="count-badge" id="liveSectionsBadge">0 / 0</span>
+                </div>
+                <div id="liveSectionsList" class="live-sections-list">
+                  <div class="muted-placeholder">Waiting for editorial outline...</div>
+                </div>
+              </div>
+
+              <div class="panel live-card">
+                <div class="panel-header">
+                  <h2 class="panel-title">Activity & Sources</h2>
+                </div>
+                <div id="liveActivityFeed" class="activity-feed"></div>
+                <div id="liveSourcesBlock" class="live-sources hidden">
+                  <div class="sub-label">Collected References</div>
+                  <ul id="liveSourcesList" class="compact-link-list"></ul>
+                </div>
+              </div>
+            </div>
+
+            <div id="liveErrorBanner" class="error-banner hidden"></div>
+          </div>
+        </section>
+
+        <!-- State 3: Article Studio -->
+        <section id="articleView" class="workspace-view hidden">
+          <div class="article-toolbar">
+            <div class="toolbar-info">
+              <h1 class="toolbar-title" id="articleTitle">Article Title</h1>
+              <div class="toolbar-meta" id="articleMeta"></div>
+            </div>
+
+            <div class="toolbar-controls">
+              <div class="segmented" role="tablist" aria-label="Article views">
+                <button type="button" class="seg-btn active" data-tab="preview" role="tab" aria-selected="true">Preview</button>
+                <button type="button" class="seg-btn" data-tab="markdown" role="tab" aria-selected="false">Markdown</button>
+                <button type="button" class="seg-btn" data-tab="sources" role="tab" aria-selected="false">Sources & Plan</button>
+              </div>
+
+              <div class="action-group">
+                <button id="copyMdBtn" class="btn btn-ghost btn-sm" type="button" title="Copy Markdown">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="9" y="9" width="13" height="13" rx="2" />
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                  </svg>
+                  <span>Copy</span>
+                </button>
+                <a id="downloadMdLink" class="btn btn-ghost btn-sm" href="#" download>.md</a>
+                <a id="downloadHtmlLink" class="btn btn-ghost btn-sm" href="#" download>.html</a>
+                <a id="openHtmlLink" class="btn btn-secondary btn-sm" href="#" target="_blank" rel="noopener">Open</a>
+                <button id="deleteArticleBtn" class="icon-btn icon-btn-danger" type="button" title="Delete article" aria-label="Delete article">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 6h18" />
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
+                    <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab: Preview -->
+          <div id="tabPreview" class="tab-panel active">
+            <div class="preview-scroll">
+              <article id="articlePaper" class="article-paper"></article>
+            </div>
+          </div>
+
+          <!-- Tab: Markdown Editor -->
+          <div id="tabMarkdown" class="tab-panel hidden">
+            <div class="editor-shell">
+              <div class="editor-bar">
+                <div class="editor-bar-left">
+                  <span class="editor-label">blog.md</span>
+                  <span class="unsaved-badge hidden" id="unsavedBadge">Unsaved changes</span>
+                </div>
+                <div class="editor-bar-right">
+                  <button id="revertMdBtn" class="btn btn-ghost btn-sm hidden" type="button">Revert</button>
+                  <button id="saveMdBtn" class="btn btn-primary btn-sm" type="button" disabled>Save & Rebuild HTML</button>
+                </div>
+              </div>
+              <textarea id="markdownEditor" class="markdown-editor" spellcheck="false"></textarea>
+            </div>
+          </div>
+
+          <!-- Tab: Sources & Plan -->
+          <div id="tabSources" class="tab-panel hidden">
+            <div class="sources-scroll">
+              <div class="details-grid">
+                <section class="panel detail-card">
+                  <div class="panel-header">
+                    <h2 class="panel-title">Editorial Plan</h2>
+                  </div>
+                  <div id="planOverview" class="plan-overview"></div>
+                  <ol id="planOutlineList" class="plan-outline-list"></ol>
+                </section>
+
+                <div class="detail-stack">
+                  <section class="panel detail-card">
+                    <div class="panel-header">
+                      <h2 class="panel-title">Research Sources</h2>
+                      <span class="count-badge" id="evidenceCountBadge">0</span>
+                    </div>
+                    <div id="evidenceList" class="evidence-list"></div>
+                  </section>
+
+                  <section class="panel detail-card">
+                    <div class="panel-header">
+                      <h2 class="panel-title">Media Credits</h2>
+                      <span class="count-badge" id="mediaCountBadge">0</span>
+                    </div>
+                    <div id="mediaList" class="media-list"></div>
+                  </section>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
