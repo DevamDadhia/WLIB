@@ -12,6 +12,7 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import mimetypes
+import os
 from pathlib import Path
 import re
 import shutil
@@ -640,17 +641,21 @@ class WLIBRequestHandler(BaseHTTPRequestHandler):
 
 
 def main():
+    env_port = os.getenv("PORT")
+    default_host = os.getenv("HOST") or ("0.0.0.0" if env_port else "127.0.0.1")
+    default_port = int(env_port) if env_port else 8000
+
     parser = argparse.ArgumentParser(description="WLIB — AI Blog Writing Studio")
-    parser.add_argument("--host", default="127.0.0.1", help="Bind host (default: 127.0.0.1)")
-    parser.add_argument("--port", type=int, default=8000, help="Port to listen on (default: 8000)")
+    parser.add_argument("--host", default=default_host, help="Bind host")
+    parser.add_argument("--port", type=int, default=default_port, help="Port to listen on")
     parser.add_argument("--no-browser", action="store_true", help="Do not auto-open browser")
     args = parser.parse_args()
 
     server = ThreadingHTTPServer((args.host, args.port), WLIBRequestHandler)
     url = f"http://{args.host}:{args.port}"
-    print(f"WLIB Studio running at {url}")
+    print(f"WLIB Studio running at {url}", flush=True)
 
-    if not args.no_browser:
+    if not args.no_browser and not env_port:
         threading.Timer(0.6, lambda: webbrowser.open(url)).start()
 
     try:

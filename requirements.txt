@@ -3,6 +3,8 @@ langchain-core
 langchain-groq
 langgraph
 langchain-tavily
+Markdown
 pydantic
 python-dotenv
+requests
 google-genai
